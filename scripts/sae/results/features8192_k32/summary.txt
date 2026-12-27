@@ -1,0 +1,65 @@
+139,303 evaluation images, 209 countries, median distance to the 10 map neighbors 5 km
+Variance explained 83.7%; 32.0 active features per image
+5,631 of 8,192 features active in at least 20 images; 0 never active
+Published head on original: median error 12 km, GeoScore 4,613
+Published head on SAE reconstruction: median error 42 km, GeoScore 4,210
+Published head on mean encoding only: median error 5,858 km, GeoScore 684
+
+Medians over sets
+kind                      SAE feature  encoder coordinate  five regions  one region  random direction  random images  three countries
+images                        197.000             200.000       197.500     200.000           200.000        200.000          200.000
+neighbor_share                  0.032               0.029         0.846       0.949             0.028          0.002            0.212
+neighbor_lift                  11.372              12.776       588.407     657.869            12.149          0.793           94.730
+centroid_distance_km         2218.772            2757.880      2546.772    4508.702          2746.638        408.922         4876.695
+spread_ratio                    0.917               0.924         0.826       0.008             0.919          1.007            0.327
+in_5x1000km                     0.714               0.740         1.000       1.000             0.738          0.587            1.000
+out_5x1000km                    0.424               0.389         0.314       0.068             0.386          0.533            0.101
+gap_5x1000km                    0.317               0.355         0.683       0.932             0.360          0.061            0.892
+in_10x250km                     0.533               0.558         1.000       1.000             0.553          0.309            1.000
+out_10x250km                    0.107               0.105         0.046       0.006             0.110          0.184            0.015
+countries_for_80_percent       12.000              11.000         4.000       1.000            12.000         21.000            2.000
+
+95th percentile over sets
+kind                      SAE feature  encoder coordinate  five regions  one region  random direction  random images  three countries
+images                       3083.500            3827.900      3710.500    3827.900          3827.900       3827.900         3827.900
+neighbor_share                  0.298               0.153         0.977       0.994             0.170          0.026            0.922
+neighbor_lift                 171.009             115.358      2120.801    4882.320           106.702          2.389          972.414
+centroid_distance_km         7691.318            7342.613      6125.859   11282.767          7593.434       1937.310        11796.520
+spread_ratio                    1.225               1.254         1.189       0.096             1.258          1.125            0.949
+in_5x1000km                     0.935               0.955         1.000       1.000             0.962          0.735            1.000
+out_5x1000km                    0.538               0.514         0.433       0.239             0.512          0.567            0.270
+gap_5x1000km                    0.581               0.661         0.858       0.996             0.694          0.297            0.991
+in_10x250km                     0.854               0.875         1.000       1.000             0.882          0.571            1.000
+out_10x250km                    0.197               0.180         0.083       0.031             0.181          0.231            0.093
+countries_for_80_percent       28.000              28.000         5.000       3.000            28.000         27.000            3.000
+
+Share of sets that are regional. Broad: 5 disks of 1,000 km hold at least 80% of the set and at most 30% of other
+images. Fine: 10 disks of 250 km hold at least 80% of the set and at most 10% of other images.
+                    regional_broad  regional_fine
+kind                                             
+SAE feature                    3.8            5.3
+encoder coordinate             7.2            6.6
+five regions                  43.1           98.5
+one region                    99.9           98.5
+random direction               8.8            7.6
+random images                  0.0            0.0
+three countries               97.5           93.1
+
+Largest |correlation| of a feature with any other: median 0.16; effective number of independent sets 3,556 of 5,631
+
+Features separating a pair of images
+           count  mean  std   min   25%   50%   75%   max
+kind                                                     
+nearby  189468.0  52.6  7.4   0.0  48.0  54.0  58.0  64.0
+random  199997.0  61.4  2.9  30.0  60.0  62.0  64.0  64.0
+                  sets_separating        shared_features      
+                            count   mean           count  mean
+distance_km                                                   
+(-0.001, 1.0]               14205  49.60           14205  7.20
+(1.0, 10.0]                119767  52.63          119767  5.69
+(10.0, 30.0]                41913  53.15           41913  5.43
+(30.0, 100.0]               12332  53.72           12332  5.14
+(100.0, 300.0]               3843  56.49            3843  3.76
+(300.0, 1000.0]             15276  58.78           15276  2.61
+(1000.0, 3000.0]            33062  60.64           33062  1.68
+(3000.0, 20100.0]          149067  61.94          149067  1.03

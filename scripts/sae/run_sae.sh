@@ -8,7 +8,7 @@
 #SBATCH --output=%x-%j.log
 #
 # Needs the merged encodings from scripts/encoding, plus this one-time setup on a node with internet access:
-#   module load miniforge && source ~/envs/osv5m/bin/activate
+#   module load miniforge/25.11.0-0 && source ~/envs/osv5m/bin/activate
 #   pip install -r scripts/sae/requirements.txt
 #   curl -L -o ~/orcd/scratch/countries.geojson \
 #     https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_110m_admin_0_countries.geojson
@@ -28,7 +28,7 @@ SHARD_DIR=~/orcd/scratch/osv5m-wds/train
 COUNTRIES=~/orcd/scratch/countries.geojson
 SAE_DIR=~/orcd/scratch/osv5m-sae/features${NUM_FEATURES}_k${K}
 
-module load miniforge
+module load miniforge/25.11.0-0  # the default module is now Python 3.14; the venv is 3.12
 source ~/envs/osv5m/bin/activate
 export HF_HUB_OFFLINE=1  # use the weights downloaded during the encoding setup
 

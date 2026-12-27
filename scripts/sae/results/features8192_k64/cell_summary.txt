@@ -1,0 +1,16 @@
+Combining the most influential values per cell: medians over 1000 cells
+(closest possible 10 images: 9 km; neighbor share by chance: 0.07%)
+       km_to_cell_best_10                     top_neighbor_share                    
+values       SAE features encoder coordinates       SAE features encoder coordinates
+count                                                                               
+1                 250.299            1522.058              0.093               0.020
+2                 221.214             663.680              0.098               0.034
+4                 190.500             435.002              0.107               0.048
+8                 180.107             310.180              0.110               0.070
+16                178.341             255.330              0.114               0.083
+32                175.805             227.660              0.115               0.091
+64                179.269             212.140              0.115               0.099
+128               174.007             193.167              0.116               0.102
+256               173.658             193.727              0.114               0.103
+512               175.465             185.805              0.115               0.105
+1024              173.480             184.400              0.115               0.106
