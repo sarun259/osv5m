@@ -1,0 +1,104 @@
+SAE features (strength, after TopK)
+  var. explained 50 km: -0.041
+  var. explained 200 km: -0.005
+  var. explained 1000 km: -0.000
+  map range (1-99%): 0.007
+  noise / map range: 5.254
+  map peak (99.9%): 0.020
+  share flat near 0: 0.901
+  share flat near peak: 0.003
+  share on a ramp: 0.092
+SAE features (active or not)
+  var. explained 50 km: -0.044
+  var. explained 200 km: -0.005
+  var. explained 1000 km: -0.000
+  map range (1-99%): 0.003
+  noise / map range: 5.206
+  map peak (99.9%): 0.009
+  share flat near 0: 0.886
+  share flat near peak: 0.003
+  share on a ramp: 0.107
+SAE features (activation before TopK)
+  var. explained 50 km: 0.022
+  var. explained 200 km: 0.046
+  var. explained 1000 km: 0.032
+  map range (1-99%): 0.224
+  noise / map range: 1.099
+  map peak (99.9%): 0.340
+  share flat near 0: 0.008
+  share flat near peak: 0.004
+  share on a ramp: 0.985
+CONTROL shuffled locations
+  var. explained 50 km: -0.069
+  var. explained 200 km: -0.011
+  var. explained 1000 km: -0.001
+  map range (1-99%): 0.005
+  noise / map range: 7.412
+  map peak (99.9%): 0.015
+  share flat near 0: 0.786
+  share flat near peak: 0.002
+  share on a ramp: 0.209
+CONTROL encoder coordinates
+  var. explained 50 km: 0.266
+  var. explained 200 km: 0.247
+  var. explained 1000 km: 0.185
+  map range (1-99%): 1.242
+  noise / map range: 0.454
+  map peak (99.9%): 0.689
+  share flat near 0: 0.694
+  share flat near peak: 0.006
+  share on a ramp: 0.291
+CONTROL random directions
+  var. explained 50 km: 0.259
+  var. explained 200 km: 0.239
+  var. explained 1000 km: 0.181
+  map range (1-99%): 39.206
+  noise / map range: 0.465
+  map peak (99.9%): 23.766
+  share flat near 0: 0.623
+  share flat near peak: 0.007
+  share on a ramp: 0.362
+MODEL model 3 map as probability
+  var. explained 50 km: 0.643
+  var. explained 200 km: 0.655
+  var. explained 1000 km: 0.559
+  map range (1-99%): 1.000
+  noise / map range: 0.308
+  map peak (99.9%): 1.000
+  share flat near 0: 0.465
+  share flat near peak: 0.115
+  share on a ramp: 0.439
+MODEL model 4 noise 0.3
+  var. explained 50 km: 0.584
+  var. explained 200 km: 0.599
+  var. explained 1000 km: 0.516
+  map range (1-99%): 1.021
+  noise / map range: 0.328
+  map peak (99.9%): 1.025
+  share flat near 0: 0.459
+  share flat near peak: 0.087
+  share on a ramp: 0.444
+MODEL model 4 noise 1
+  var. explained 50 km: 0.058
+  var. explained 200 km: 0.108
+  var. explained 1000 km: 0.092
+  map range (1-99%): 1.074
+  noise / map range: 0.944
+  map peak (99.9%): 1.102
+  share flat near 0: 0.413
+  share flat near peak: 0.022
+  share on a ramp: 0.553
+MODEL model 4 noise 2
+  var. explained 50 km: -0.036
+  var. explained 200 km: 0.020
+  var. explained 1000 km: 0.026
+  map range (1-99%): 1.195
+  noise / map range: 1.684
+  map peak (99.9%): 1.286
+  share flat near 0: 0.465
+  share flat near peak: 0.004
+  share on a ramp: 0.517
+Residual correlation between features
+  median |correlation|: 0.000
+  95th percentile |correlation|: 0.006
+  max |correlation|: 0.386
