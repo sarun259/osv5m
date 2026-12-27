@@ -8,7 +8,7 @@
 #SBATCH --output=%x-%j.log
 #
 # One-time setup, from the repo root on a node with internet access:
-#   module load miniforge
+#   module load miniforge/25.11.0-0
 #   python -m venv ~/envs/osv5m && source ~/envs/osv5m/bin/activate
 #   pip install -r scripts/encoding/requirements.txt
 #   hf download osv5m/baseline
@@ -24,7 +24,7 @@ set -euo pipefail
 SHARD_DIR=~/orcd/scratch/osv5m-wds/train
 OUTPUT_DIR=~/orcd/scratch/osv5m-encodings
 
-module load miniforge
+module load miniforge/25.11.0-0  # the default module is now Python 3.14; the venv is 3.12
 source ~/envs/osv5m/bin/activate
 export HF_HUB_OFFLINE=1  # use the weights downloaded during setup
 
