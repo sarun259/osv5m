@@ -1,0 +1,2 @@
+# Installed on top of scripts/encoding/requirements.txt.
+matplotlib==3.11.2
