@@ -1,0 +1,4 @@
+{
+ "maps a25:50 +6144 smooth 5 location x100": {"places": "160,100,50,25:50", "cells": [384, 1536, 6144], "smooth_km": 5, "location_weight": 10.0},
+ "maps a25:50 +6144 smooth 5 location x30": {"places": "160,100,50,25:50", "cells": [384, 1536, 6144], "smooth_km": 5, "location_weight": 3.0}
+}

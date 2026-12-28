@@ -1,0 +1,20 @@
+{
+ "softmax 160": {"head": "softmax", "places": "160"},
+ "softmax 100": {"head": "softmax", "places": "100"},
+ "softmax 50": {"head": "softmax", "places": "50"},
+ "softmax a50:50": {"head": "softmax", "places": "160,100,50:50"},
+ "softmax a25:50": {"head": "softmax", "places": "160,100,50,25:50"},
+ "softmax a25:200": {"head": "softmax", "places": "160,100,50,25:200"},
+ "softmax a25:50 smooth 10": {"head": "softmax", "places": "160,100,50,25:50", "smooth_km": 10},
+ "softmax 160 smooth 0": {"head": "softmax", "places": "160", "smooth_km": 0},
+ "maps 160": {"places": "160"},
+ "maps a50:50": {"places": "160,100,50:50"},
+ "maps a25:50": {"places": "160,100,50,25:50"},
+ "maps 160 location x10": {"places": "160", "location_weight": 1.0},
+ "maps 160 free gates": {"places": "160", "location_weight": 1.0, "map_weight": 0.0, "reconstruction_weight": 0.0},
+ "maps 160 +6144": {"places": "160", "cells": [384, 1536, 6144]},
+ "maps 160 +6144 location x10": {"places": "160", "cells": [384, 1536, 6144], "location_weight": 1.0},
+ "maps 160 +6144 free gates": {"places": "160", "cells": [384, 1536, 6144], "location_weight": 1.0, "map_weight": 0.0, "reconstruction_weight": 0.0},
+ "maps a25:50 +6144": {"places": "160,100,50,25:50", "cells": [384, 1536, 6144]},
+ "maps a25:50 +6144 location x10": {"places": "160,100,50,25:50", "cells": [384, 1536, 6144], "location_weight": 1.0}
+}

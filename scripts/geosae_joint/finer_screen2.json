@@ -1,0 +1,14 @@
+{
+ "softmax a25:50 smooth 0": {"head": "softmax", "places": "160,100,50,25:50", "smooth_km": 0},
+ "maps a25:50 +6144 smooth 10 location x10": {"places": "160,100,50,25:50", "cells": [384, 1536, 6144], "smooth_km": 10, "location_weight": 1.0},
+ "softmax a25:50 smooth 5": {"head": "softmax", "places": "160,100,50,25:50", "smooth_km": 5},
+ "maps a25:50 +6144 smooth 10 location x30": {"places": "160,100,50,25:50", "cells": [384, 1536, 6144], "smooth_km": 10, "location_weight": 3.0},
+ "softmax 50 smooth 10": {"head": "softmax", "places": "50", "smooth_km": 10},
+ "maps a25:50 smooth 10 location x30": {"places": "160,100,50,25:50", "smooth_km": 10, "location_weight": 3.0},
+ "softmax a12:50 smooth 5": {"head": "softmax", "places": "160,100,50,25,12.5:50", "smooth_km": 5},
+ "maps a25:50 +3072 +12288 smooth 10 location x30": {"places": "160,100,50,25:50", "cells": [384, 3072, 12288], "smooth_km": 10, "location_weight": 3.0},
+ "softmax 160 smooth 10": {"head": "softmax", "places": "160", "smooth_km": 10},
+ "maps 160 location x30": {"places": "160", "location_weight": 3.0},
+ "softmax a50:50 smooth 10": {"head": "softmax", "places": "160,100,50:50", "smooth_km": 10},
+ "maps a25:50 +6144 smooth 10 free gates": {"places": "160,100,50,25:50", "cells": [384, 1536, 6144], "smooth_km": 10, "location_weight": 1.0, "map_weight": 0.0, "reconstruction_weight": 0.0}
+}

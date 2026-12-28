@@ -1,0 +1,5 @@
+{
+ "maps a25:50 +6144 smooth 10 free gates": {"places": "160,100,50,25:50", "cells": [384, 1536, 6144], "smooth_km": 10, "location_weight": 1.0, "map_weight": 0.0, "reconstruction_weight": 0.0},
+ "maps a25:50 +3072 +12288 smooth 10 location x30": {"places": "160,100,50,25:50", "cells": [384, 3072, 12288], "smooth_km": 10, "location_weight": 3.0},
+ "maps a50:50 +6144 smooth 10 location x30": {"places": "160,100,50:50", "cells": [384, 1536, 6144], "smooth_km": 10, "location_weight": 3.0}
+}
