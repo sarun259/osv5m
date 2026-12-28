@@ -1,0 +1,11 @@
+{"baseline": {}, "ordinary SAE": {"ordinary": 16},
+ "leak": {"match": "leak", "really_off": true},
+ "leak ring": {"match": "leak", "really_off": true, "local": "ring"},
+ "leak ring x5": {"match": "leak", "really_off": true, "local": "ring", "map_weight": 5.0},
+ "leak ring L1": {"match": "leak", "really_off": true, "local": "ring", "gate_l1": 1.0},
+ "leak ring L1 no from-maps": {"match": "leak", "really_off": true, "local": "ring", "gate_l1": 1.0, "from_maps_weight": 0.0},
+ "leak ring L1 rent": {"match": "leak", "really_off": true, "local": "ring", "gate_l1": 1.0, "rent": 1.0},
+ "leak ring L1 no location": {"match": "leak", "really_off": true, "local": "ring", "gate_l1": 1.0, "from_maps_weight": 0.0, "location_weight": 0.0},
+ "leak ring rent": {"match": "leak", "really_off": true, "local": "ring", "rent": 1.0},
+ "really off": {"really_off": true},
+ "leak ring L1 truth": {"match": "leak", "really_off": true, "local": "ring", "gate_l1": 1.0, "from_truth": true}}

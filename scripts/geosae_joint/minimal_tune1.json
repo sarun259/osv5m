@@ -1,0 +1,6 @@
+{"baseline": {}, "baseline long": {"steps": 3000}, "ordinary SAE": {"ordinary": 16}, "two regions": {"regions": 2},
+ "A k 16": {"k": 16}, "A gate L1 1": {"gate_l1": 1.0}, "A gate L1 5": {"gate_l1": 5.0}, "A area 3": {"area": 3.0}, "A area 10": {"area": 10.0}, "A count 0.1": {"count": 0.1}, "A count 0.5": {"count": 0.5},
+ "A rent 1": {"rent": 1.0}, "A rent 5": {"rent": 5.0}, "A split": {"split": true},
+ "B country": {"local": "country", "ring_zero": false}, "B ring 300": {"local": "ring"}, "B ring 300 share 0.8": {"local": "ring", "local_share": 0.8}, "B ring 300 soft": {"local": "ring", "ring_zero": false},
+ "inside 0.3": {"inside_weight": 0.3}, "inside 0.1": {"inside_weight": 0.1}, "honest": {"honest": true}, "honest inside 0.1": {"honest": true, "inside_weight": 0.1},
+ "honest inside 0.1 ring": {"honest": true, "inside_weight": 0.1, "local": "ring"}, "honest inside 0.1 ring rent 1": {"honest": true, "inside_weight": 0.1, "local": "ring", "rent": 1.0}}

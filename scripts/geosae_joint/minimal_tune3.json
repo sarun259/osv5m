@@ -1,0 +1,72 @@
+{
+ "A broad k 8": {
+  "broad_k": 8
+ },
+ "B country broad k 8": {
+  "local": "country",
+  "ring_zero": false,
+  "broad_k": 8
+ },
+ "leak ring k8": {
+  "match": "leak",
+  "local": "ring",
+  "broad_k": 8
+ },
+ "leak ring k8 rent": {
+  "match": "leak",
+  "local": "ring",
+  "broad_k": 8,
+  "rent": 1.0
+ },
+ "leak ring k8 rent no from-maps": {
+  "match": "leak",
+  "local": "ring",
+  "from_maps_weight": 0.0,
+  "broad_k": 8,
+  "rent": 1.0
+ },
+ "leak ring L1 rent warm": {
+  "match": "leak",
+  "local": "ring",
+  "gate_l1": 1.0,
+  "rent": 1.0,
+  "warmup": 0.3
+ },
+ "leak ring k8 rent no from-maps warm": {
+  "match": "leak",
+  "local": "ring",
+  "from_maps_weight": 0.0,
+  "broad_k": 8,
+  "rent": 1.0,
+  "warmup": 0.3
+ },
+ "leak ring L1 3 rent no from-maps": {
+  "match": "leak",
+  "local": "ring",
+  "from_maps_weight": 0.0,
+  "gate_l1": 3.0,
+  "rent": 1.0
+ },
+ "B country rent": {
+  "local": "country",
+  "ring_zero": false,
+  "rent": 1.0
+ },
+ "B country L1": {
+  "local": "country",
+  "ring_zero": false,
+  "gate_l1": 1.0
+ },
+ "B country L1 rent": {
+  "local": "country",
+  "ring_zero": false,
+  "gate_l1": 1.0,
+  "rent": 1.0
+ },
+ "leak ring L1 rent 3": {
+  "match": "leak",
+  "local": "ring",
+  "gate_l1": 1.0,
+  "rent": 3.0
+ }
+}

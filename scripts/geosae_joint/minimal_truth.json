@@ -1,0 +1,1 @@
+{"truth itself": {"from_truth": true, "steps": 2}, "truth, no map loss": {"from_truth": true, "map_weight": 0.0, "steps": 1000}, "truth, current losses": {"from_truth": true, "steps": 1000}, "truth, current, really off": {"from_truth": true, "steps": 1000, "really_off": true}}
