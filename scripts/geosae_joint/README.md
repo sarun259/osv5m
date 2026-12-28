@@ -209,4 +209,31 @@ Nothing here is in git except the first row. Scratch is not backed up. **PRIVATE
 
 `J/peer_key` is a random key that two nodes used to exchange cached data. Don't commit it.
 
-A site for the full run and a study of smaller cells were being made when this was written, so they are not covered.
+## Branches
+
+Work added after this page was first written. Every branch starts from `geosae-summary` and changes different files, so they can be merged in any order.
+
+| branch | what it has | status | headline |
+|---|---|---|---|
+| `geosae-summary` | everything described above | finished | +329 [279, 379] GeoScore over the published model; maps not shown to beat a softmax |
+| `geosae-full-run-extras` | website of the full run (`full_site*`), redundancy check (`redundancy_check.py`) | finished | the 512 broad maps are nearly redundant for location, see below |
+| `geosae-two-regions` | broad maps with 2 regions instead of 15 (`two_*`, [write-up](https://github.com/sarun259/osv5m/blob/geosae-two-regions/scripts/geosae_joint/TWO_REGIONS.md)) | finished | 2 regions don't work as well: -13 [-22, -4] GeoScore, and 80% of those maps contain a huge blob (89% with 15) |
+| `geosae-finer-cells` | 25 to 160 km cells instead of 160 km (`finer_*`, [plan](https://github.com/sarun259/osv5m/blob/geosae-finer-cells/scripts/geosae_joint/FINER_PLAN.md)) | **training; final results pending** | on held-out train photos only: maps 3907 -> 4123, softmax 3999 -> 4196 |
+
+**Redundancy check.** Drop maps, fit the trust weights again, and score 8,000 train photos by people left out of training (hedged, T = 1; one run, no intervals):
+
+| maps kept | GeoScore |
+|---|---:|
+| all | 3741 |
+| without the 512 broad maps | 3710 |
+| without broad near-copies (IoU over 0.5; 431 of 512 left) | 3735 |
+| without all 1,920 small cells | 3471 |
+
+On photos the model was trained on, dropping the broad maps costs nothing (4500 both times).
+
+Results, with `J` as above:
+
+- website: `J/figures_with_photos/full_run_site/index.html`. **PRIVATE: contains street photos.**
+- redundancy check: `J/full_run/redundancy_check.csv`
+- two regions: `J/two_regions/` (`final.csv`, `final_differences.csv`, `final_rates.csv`, figures)
+- finer cells: `J/finer_run/`
