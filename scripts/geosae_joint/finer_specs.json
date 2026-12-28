@@ -1,0 +1,9 @@
+{
+ "dev_softmax_160_s0": {"split": "dev", "head": "softmax", "places": "160"},
+ "dev_maps_160_s0": {"split": "dev", "head": "maps", "places": "160"},
+ "dev_softmax_fine_s0": {"split": "dev", "head": "softmax", "places": "160,100,50,25:50", "smooth_km": 5},
+ "dev_maps_fine_s0": {"split": "dev", "head": "maps", "places": "160,100,50,25:50", "cells": [384, 1536, 6144], "smooth_km": 5, "location_weight": 10.0, "drift_weight": 3.0},
+ "dev_maps_fine_loose_s0": {"split": "dev", "head": "maps", "places": "160,100,50,25:50", "cells": [384, 1536, 6144], "smooth_km": 5, "location_weight": 10.0},
+ "finer_maps": {"split": "full", "head": "maps", "places": "160,100,50,25:50", "cells": [384, 1536, 6144], "smooth_km": 5, "location_weight": 10.0, "drift_weight": 3.0},
+ "finer_softmax": {"split": "full", "head": "softmax", "places": "160,100,50,25:50", "smooth_km": 5}
+}
