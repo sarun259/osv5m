@@ -104,6 +104,12 @@ GeoScore, split by whether the photographer is in our training data:
 | in training | 103,336 | 3,830 | 3707 | 3625 | 3742 | 3811 | 3382 |
 | not in training | 2,185 | 342 | 2571 | 2470 | 2562 | 2519 | 2069 |
 
+## Finer cells (branch `geosae-finer-cells`, FINAL RESULTS PENDING)
+
+Do cells of 25 to 160 km, instead of 160 km everywhere, raise GeoScore? The full run is still training, and nothing has been scored on test photos yet.
+On held-out *train* photos, with CLIP frozen: maps 3907 -> 4123, softmax 3999 -> 4196. So the softmax was still ahead.
+Plan, fixed before the test: [FINER_PLAN.md](FINER_PLAN.md). Code: `finer_*`. Results: `/home/sarun/orcd/scratch/osv5m-geosae/joint/finer_run/`.
+
 ## What we conclude, and what we don't
 
 - **Better than the published model on this half: yes.** The softmax beats it too, so that gain comes from things both of our models share,
