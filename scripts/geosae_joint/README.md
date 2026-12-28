@@ -73,6 +73,12 @@ GeoScore on new people (29,782 photos by 1,783 people, mean of three training se
 - **Small k-means maps and broad maps work best together.** The small ones carry most of the evidence, but we chose those cells ourselves. Those features are
   close to supervised place detectors, not discoveries.
 
+## Two regions per broad map (branch `geosae-two-regions`, finished)
+
+Can each broad map do with 2 regions instead of 15? **Not as well:** -13 [-22, -4] GeoScore on new people, and 80% of those maps contain a huge blob.
+The 15-region maps have that problem too (89%). A size cap of 2 million km2 removes the blobs and costs more: -27 [-39, -15].
+Details: [TWO_REGIONS.md](TWO_REGIONS.md). Code: `two_*`. Results: `/home/sarun/orcd/scratch/osv5m-geosae/joint/two_regions/`.
+
 ## Hedging: from probabilities to one guess
 
 If a photo is 45% likely to be in one place and 28% in a region elsewhere, which point should we name? We pick the place with the best *expected GeoScore*:
