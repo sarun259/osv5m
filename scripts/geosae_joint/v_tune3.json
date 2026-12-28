@@ -1,0 +1,6 @@
+{"softmax decay 1": {"head": "softmax", "epochs": 12},
+ "softmax decay 0.3": {"head": "softmax", "epochs": 12, "head_decay": 0.3},
+ "softmax smooth 10": {"head": "softmax", "epochs": 12, "smooth_km": 10.0},
+ "loc 0.1 smooth 10": {"smooth_km": 10.0},
+ "disks x3072 smooth 30": {"disks": [[250, 3072]]},
+ "loc 0.2 smooth 30": {"location_weight": 0.2}}

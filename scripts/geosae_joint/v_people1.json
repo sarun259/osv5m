@@ -1,0 +1,6 @@
+{"softmax": {"head": "softmax", "epochs": 12, "head_decay": 0.3},
+ "cells": {"disks": [], "cells": [384, 1536]},
+ "cells no location": {"disks": [], "cells": [384, 1536], "location_weight": 0.0},
+ "cells people": {"disks": [], "cells": [384, 1536], "people_power": 0.5},
+ "softmax people": {"head": "softmax", "epochs": 12, "head_decay": 0.3, "people_power": 0.5},
+ "softmax decay 3": {"head": "softmax", "epochs": 12, "head_decay": 3.0}}

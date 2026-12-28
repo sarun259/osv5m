@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>GeoSAE maps and Bayes guesses</title>
+<style>
+:root { color-scheme: light; --page: #f9f9f9; --surface: #ffffff; --ink: #191919; --muted: #666666; --line: #e7e7e7; --edge: #c2c2c2; --land: #ececec; --border: #adadad;
+  --blue: #257de0; --map: #1757ac; --guess: #f47230; --true: #00b894; --against: #ec4647; --link: #1b64be; --chip: #eef4fc; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { color-scheme: dark; --page: #0b0b0b; --surface: #191919; --ink: #efefef; --muted: #a6a6a6; --line: #303030; --edge: #474747; --land: #2c2c2c; --border: #5c5c5c;
+  --blue: #338ced; --map: #519ced; --guess: #e76624; --true: #00a888; --against: #eb6263; --link: #84b9f3; --chip: #1d2a3a; } }
+:root[data-theme="dark"] { color-scheme: dark; --page: #0b0b0b; --surface: #191919; --ink: #efefef; --muted: #a6a6a6; --line: #303030; --edge: #474747; --land: #2c2c2c; --border: #5c5c5c;
+  --blue: #338ced; --map: #519ced; --guess: #e76624; --true: #00a888; --against: #eb6263; --link: #84b9f3; --chip: #1d2a3a; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+header { position: sticky; top: 0; z-index: 5; display: flex; gap: 20px; align-items: center; padding: 10px 24px; background: var(--surface); border-bottom: 1px solid var(--line); }
+header strong { margin-right: 8px; }
+header a { color: var(--ink); text-decoration: none; padding: 4px 2px; border-bottom: 2px solid transparent; }
+header a.here { border-color: var(--blue); }
+header button { margin-left: auto; }
+main { max-width: 1320px; margin: 0 auto; padding: 20px 24px 60px; }
+h1 { font-size: 22px; margin: 0 0 6px; } h2 { font-size: 17px; margin: 28px 0 8px; } h3 { font-size: 15px; margin: 0; }
+p { margin: 6px 0; max-width: 80ch; } .muted { color: var(--muted); } .small { font-size: 13px; }
+a { color: var(--link); }
+button, select { font: inherit; font-size: 14px; color: var(--ink); background: var(--surface); border: 1px solid var(--edge); border-radius: 6px; padding: 4px 10px; cursor: pointer; }
+button:hover, select:hover { border-color: var(--blue); }
+:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.filters { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; margin: 16px 0; }
+.filters label { font-size: 13px; color: var(--muted); display: flex; gap: 6px; align-items: center; }
+.grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(196px, 1fr)); }
+.card { display: block; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; color: var(--ink); text-decoration: none; }
+a.card:hover { border-color: var(--blue); }
+.card .text { padding: 8px 10px 10px; }
+.card img, .noimage { display: block; width: 100%; height: 150px; object-fit: cover; background: var(--land); }
+.noimage { display: grid; place-items: center; color: var(--muted); font-size: 13px; text-align: center; }
+.card canvas { display: block; width: 100%; height: 150px; }
+.chip { display: inline-block; font-size: 12px; padding: 0 7px; border-radius: 9px; background: var(--chip); }
+table { border-collapse: collapse; font-size: 14px; background: var(--surface); }
+th, td { padding: 5px 12px; text-align: right; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+th { font-weight: 600; } th:first-child, td:first-child { text-align: left; }
+.scroll { overflow-x: auto; }
+.two { display: grid; gap: 20px; grid-template-columns: minmax(300px, 5fr) minmax(420px, 8fr); align-items: start; }
+@media (max-width: 860px) { .two { grid-template-columns: 1fr; } }
+.photo { width: 100%; border-radius: 8px; display: block; }
+.mapbox { position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.mapbox canvas { display: block; width: 100%; height: 420px; cursor: grab; touch-action: none; }
+.mapbox .tools { position: absolute; top: 8px; right: 8px; display: flex; gap: 6px; }
+.tip { position: absolute; pointer-events: none; background: var(--surface); border: 1px solid var(--edge); border-radius: 6px; padding: 3px 8px; font-size: 13px; white-space: nowrap; display: none; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 13px; color: var(--muted); margin: 6px 0 0; align-items: center; }
+.legend svg { vertical-align: -3px; margin-right: 5px; }
+.bars { display: grid; grid-template-columns: max-content 1fr max-content; gap: 6px 12px; align-items: center; font-size: 14px; max-width: 560px; }
+.bar { height: 12px; border-radius: 0 4px 4px 0; background: var(--blue); min-width: 1px; } .bar.minus { background: var(--against); }
+.nats { font-weight: 600; font-variant-numeric: tabular-nums; }
+.mark { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 6px; background: var(--blue); } .mark.minus { background: var(--against); }
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.ramp { display: inline-block; width: 90px; height: 10px; border: 1px solid var(--edge); vertical-align: -1px; margin: 0 6px; background: linear-gradient(to right, transparent, var(--map)), var(--land); }
+</style>
+</head>
+<body>
+<header><strong>GeoSAE maps and Bayes guesses</strong><a href="#photos">Photos</a><a href="#maps">Maps</a><a href="#read">How to read this</a><button id="theme" type="button">Light / dark</button></header>
+<main id="main"></main>
+<script type="application/json" id="data">__DATA__</script>
+<script>
+"use strict";
+const D = JSON.parse(document.getElementById("data").textContent);
+const main = document.getElementById("main");
+const css = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+
+// h("p.small", {title: "x"}, "text", node): builds an element. Text is never parsed as HTML.
+function h(tag, options, ...children) {
+  const [name, ...classes] = tag.split("."), node = document.createElement(name);
+  if (classes.length) node.className = classes.join(" ");
+  for (const [key, value] of Object.entries(options || {})) key.startsWith("on") ? node.addEventListener(key.slice(2), value) : node.setAttribute(key, value);
+  node.append(...children.flat().filter(child => child !== null && child !== undefined));
+  return node;
+}
+const percent = p => p === null ? "–" : p > 0 && p < 0.0001 ? "<0.01%" : p < 0.01 ? (100 * p).toFixed(2) + "%" : p < 0.1 ? (100 * p).toFixed(1) + "%" : Math.round(100 * p) + "%";
+const count = n => Math.round(n).toLocaleString("en-US");
+const km = d => (d < 10 ? d.toFixed(1) : count(d)) + " km";
+const signed = x => Math.abs(x) < 0.005 ? "0.00" : (x < 0 ? "−" : "+") + Math.abs(x).toFixed(Math.abs(x) < 0.095 ? 2 : 1);
+const times = x => { const factor = Math.exp(x); return factor >= 1e6 ? "over a million" : factor < 10 ? factor.toFixed(1) : count(Number(factor.toPrecision(2))); };
+const trustText = m => m.trust >= 0.1 ? m.trust.toFixed(2) : m.trust >= 0.001 ? m.trust.toFixed(3) : "under 0.001";
+// Fills the page. Lists are flattened and nulls dropped.
+const show = (...nodes) => main.replaceChildren(...nodes.flat(3).filter(node => node !== null));
+function distance(a, b) {
+  const rad = Math.PI / 180, s = Math.sin((b[1] - a[1]) * rad / 2) ** 2 + Math.cos(a[1] * rad) * Math.cos(b[1] * rad) * Math.sin((b[0] - a[0]) * rad / 2) ** 2;
+  return 2 * 6371 * Math.asin(Math.sqrt(Math.min(1, s)));
+}
+
+// ---------------------------------------------------------------- maps
+// World coordinates: x and y both run over 0..1 (Web Mercator), so one transform fits land, cells, images and dots.
+const X = lon => (lon + 180) / 360;
+const Y = lat => { const l = Math.max(-85, Math.min(85, lat)) * Math.PI / 180; return (1 - Math.log(Math.tan(Math.PI / 4 + l / 2)) / Math.PI) / 2; };
+const TOP = Y(D.north), BOTTOM = Y(D.south);
+function ringPath(path, ring) {
+  for (let i = 0; i < ring.length; i += 2) i ? path.lineTo(X(ring[i]), Y(ring[i + 1])) : path.moveTo(X(ring[i]), Y(ring[i + 1]));
+  path.closePath();
+}
+const LAND = new Path2D();
+D.land.forEach(country => country.forEach(ring => ringPath(LAND, ring)));
+
+const cellPaths = {}, tinted = {};
+function cellPath(id) {
+  if (!cellPaths[id]) ringPath(cellPaths[id] = new Path2D(), D.maps[id].outline);
+  return cellPaths[id];
+}
+// A broad map's gray image becomes one blue whose opacity is the map's value.
+function tint(id, done) {
+  const key = id + css("--map");
+  if (tinted[key]) return done(tinted[key]);
+  const image = new Image();
+  image.onload = () => {
+    const canvas = h("canvas", {width: image.width, height: image.height}), context = canvas.getContext("2d"), rgb = css("--map").match(/\w\w/g).map(x => parseInt(x, 16));
+    context.drawImage(image, 0, 0);
+    const pixels = context.getImageData(0, 0, image.width, image.height);
+    for (let i = 0; i < pixels.data.length; i += 4) { pixels.data[i + 3] = pixels.data[i] * 0.9; for (let c = 0; c < 3; c++) pixels.data[i + c] = rgb[c]; }
+    context.putImageData(pixels, 0, 0);
+    done(tinted[key] = canvas);
+  };
+  image.src = "data:image/png;base64," + D.maps[id].png;
+}
+
+let live = [];  // maps now on the page, to redraw when the theme or window size changes
+class WorldMap {
+  // options: feature (map id), dots [[lon, lat, p, text]], guess, truth (lon, lat), labels, box [west, south, east, north]
+  constructor(canvas, options) { Object.assign(this, {canvas, options, view: null}); live.push(this); }
+  size() { return [this.canvas.clientWidth, this.canvas.clientHeight]; }
+  fit(box) {
+    const [w, height] = this.size(), left = X(box[0]), right = X(box[2]), top = Y(box[3]), bottom = Y(box[1]);
+    this.view = {x: (left + right) / 2, y: (top + bottom) / 2, scale: Math.min(w / (right - left), height / (bottom - top))};
+    this.draw();
+  }
+  world() { this.fit([-180, D.south, 180, D.north]); }
+  around(point, degrees) { this.fit([point[0] - degrees, Math.max(-84, point[1] - degrees / 2), point[0] + degrees, Math.min(84, point[1] + degrees / 2)]); }
+  start() { this.options.box ? this.fit(this.options.box) : this.world(); }
+  toScreen(point, shift) { const [w, height] = this.size(); return [(X(point[0]) + shift - this.view.x) * this.view.scale + w / 2, (Y(point[1]) - this.view.y) * this.view.scale + height / 2]; }
+  draw() {
+    const {canvas, options, view} = this, [w, height] = this.size(), ratio = window.devicePixelRatio || 1;
+    if (!w || !view) return;
+    canvas.width = w * ratio; canvas.height = height * ratio;
+    const context = canvas.getContext("2d");
+    const id = options.feature, feature = id === undefined ? null : D.maps[id];
+    let image = null, pending = false;
+    if (feature && feature.broad) { pending = true; tint(id, made => { image = made; if (!pending) this.draw(); }); pending = false; if (!image) return; }
+    const shifts = [-1, 0, 1].filter(shift => { const left = (shift - view.x) * view.scale + w / 2; return left < w && left + view.scale > 0; });
+    for (const shift of shifts) {
+      // From here one unit is the whole world.
+      context.setTransform(ratio * view.scale, 0, 0, ratio * view.scale, ratio * ((shift - view.x) * view.scale + w / 2), ratio * (-view.y * view.scale + height / 2));
+      context.fillStyle = css("--land"); context.fill(LAND, "evenodd");
+      if (image) context.drawImage(image, 0, TOP, 1, BOTTOM - TOP);
+      if (feature && !feature.broad) { context.globalAlpha = 0.6; context.fillStyle = css("--map"); context.fill(cellPath(id)); context.globalAlpha = 1; context.strokeStyle = css("--map"); context.lineWidth = 1.2 / view.scale; context.stroke(cellPath(id)); }
+      context.strokeStyle = css("--border"); context.lineWidth = 0.6 / view.scale; context.stroke(LAND);
+    }
+    context.setTransform(ratio, 0, 0, ratio, 0, 0);
+    for (const shift of shifts) {
+      for (const [lon, lat, p] of [...(options.dots || [])].reverse()) {
+        const [x, y] = this.toScreen([lon, lat], shift);
+        context.beginPath(); context.arc(x, y, 2.5 + 9 * Math.sqrt(p), 0, 7); context.globalAlpha = 0.75; context.fillStyle = css("--blue"); context.fill(); context.globalAlpha = 1; context.strokeStyle = css("--surface"); context.lineWidth = 0.7; context.stroke();
+      }
+      if (options.guess) this.mark(context, this.toScreen(options.guess, shift), "guess");
+      if (options.truth) this.mark(context, this.toScreen(options.truth, shift), "true");
+    }
+  }
+  mark(context, [x, y], kind) {
+    const size = this.options.labels ? 10 : 7, shape = () => { context.beginPath(); if (kind === "guess") context.arc(x, y, size, 0, 7); else { const s = size * 0.45; context.moveTo(x - s, y - s); context.lineTo(x + s, y + s); context.moveTo(x + s, y - s); context.lineTo(x - s, y + s); } };
+    // A halo in the page color, then the mark. The guess is a ring, so the true location still shows inside it.
+    for (const [color, width] of [["--surface", 5.5], [kind === "guess" ? "--guess" : "--true", 2.6]]) { shape(); context.strokeStyle = css(color); context.lineWidth = width; context.stroke(); }
+    if (!this.options.labels) return;
+    context.font = "600 13px system-ui, sans-serif"; context.lineWidth = 4; context.strokeStyle = css("--surface"); context.fillStyle = css("--ink");
+    // Each name goes on the side away from the other mark.
+    const {guess, truth} = this.options, right = (kind === "guess") === (guess[0] > truth[0]), place = [x + (right ? 14 : -14), y + 5]; context.textAlign = right ? "left" : "right";
+    context.strokeText(kind, ...place); context.fillText(kind, ...place);
+  }
+}
+const drawWhenSeen = new IntersectionObserver(entries => entries.forEach(entry => { if (entry.isIntersecting) { drawWhenSeen.unobserve(entry.target); entry.target.map.start(); } }), {rootMargin: "300px"});
+function stillMap(options) {
+  const canvas = h("canvas", {role: "img", "aria-label": options.feature === undefined ? "map" : "map of " + mapName(options.feature)});
+  canvas.map = new WorldMap(canvas, options);
+  drawWhenSeen.observe(canvas);
+  return canvas;
+}
+function zoomMap(options, places) {
+  const canvas = h("canvas", {tabindex: 0, role: "img", "aria-label": "zoomable map"}), tip = h("div.tip"), map = new WorldMap(canvas, {...options, labels: true});
+  const zoom = (factor, x, y) => {
+    const [w, height] = map.size(), v = map.view; x = x ?? w / 2; y = y ?? height / 2;
+    const scale = Math.max(w * 0.6, Math.min(4e5, v.scale * factor));
+    // The point under the pointer stays where it is.
+    v.x += (x - w / 2) * (1 / v.scale - 1 / scale); v.y += (y - height / 2) * (1 / v.scale - 1 / scale); v.scale = scale; map.draw();
+  };
+  let grabbed = null, active = false;
+  canvas.addEventListener("pointerdown", e => { grabbed = [e.clientX, e.clientY]; active = true; canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener("pointerup", () => { grabbed = null; });
+  canvas.addEventListener("pointerleave", () => { active = false; tip.style.display = "none"; });
+  canvas.addEventListener("wheel", e => { if (!active) return; e.preventDefault(); zoom(Math.exp(-e.deltaY * 0.002), e.offsetX, e.offsetY); }, {passive: false});
+  canvas.addEventListener("dblclick", e => zoom(2, e.offsetX, e.offsetY));
+  canvas.addEventListener("pointermove", e => {
+    if (grabbed) { map.view.x -= (e.clientX - grabbed[0]) / map.view.scale; map.view.y -= (e.clientY - grabbed[1]) / map.view.scale; map.view.x -= Math.floor(map.view.x); grabbed = [e.clientX, e.clientY]; map.draw(); return; }
+    let best = null, bestDistance = 14;
+    for (const dot of options.dots || []) for (const shift of [-1, 0, 1]) { const [x, y] = map.toScreen(dot, shift), d = Math.hypot(x - e.offsetX, y - e.offsetY); if (d < bestDistance) { best = dot; bestDistance = d; } }
+    tip.style.display = best ? "block" : "none";
+    if (best) { tip.textContent = best[3]; tip.style.left = Math.min(e.offsetX + 12, map.size()[0] - tip.offsetWidth - 4) + "px"; tip.style.top = e.offsetY + 14 + "px"; }
+  });
+  const button = (text, label, action) => h("button", {type: "button", "aria-label": label, onclick: action}, text);
+  const box = h("div.mapbox", null, canvas, tip, h("div.tools", null, button("+", "zoom in", () => zoom(1.8)), button("−", "zoom out", () => zoom(1 / 1.8)), button("World", "whole world", () => map.world()), places.map(([name, action]) => button(name, "zoom to " + name, () => action(map)))));
+  requestAnimationFrame(() => map.start());
+  return box;
+}
+const symbol = kind => { const span = h("span"); span.innerHTML = kind === "guess" ? '<svg width="16" height="16"><circle cx="8" cy="8" r="5.5" fill="none" stroke="var(--guess)" stroke-width="2.4"/></svg>' : kind === "true" ? '<svg width="16" height="16"><path d="M4 4L12 12M12 4L4 12" stroke="var(--true)" stroke-width="2.6"/></svg>' : '<svg width="16" height="16"><circle cx="8" cy="8" r="5" fill="var(--blue)"/></svg>'; return span.firstChild; };
+
+// ---------------------------------------------------------------- shared pieces
+const mapName = id => { const m = D.maps[id]; return m.broad ? "Broad map " + id : `Small map ${id}: ${m.label.length ? m.label[0][0] : "no training photos"}`; };
+function cellBox(id) {
+  const ring = D.maps[id].outline, lon = ring.filter((_, i) => i % 2 === 0), lat = ring.filter((_, i) => i % 2), wide = Math.max(8, (Math.max(...lon) - Math.min(...lon)) * 1.2), middle = (Math.max(...lon) + Math.min(...lon)) / 2;
+  return [middle - wide, Math.max(-84, Math.min(...lat) - 2), middle + wide, Math.min(84, Math.max(...lat) + 2)];
+}
+const mapOptions = id => D.maps[id].broad ? {feature: id} : {feature: id, box: cellBox(id)};
+const picture = (jpg, options) => jpg ? h("img", {src: "data:image/jpeg;base64," + jpg, alt: "street photo", decoding: "async", ...options}) : h("div.noimage", null, "This photo could not be read.");
+const placeAt = i => D.places[i].slice(0, 2);
+const person = isNew => h("span.chip", null, isNew ? "new person" : "familiar person");
+function picker(label, options, value, change) {
+  const select = h("select", {onchange: () => change(select.value)}, options.map(([key, text]) => h("option", {value: key}, text)));
+  select.value = value;
+  return h("label", null, label, select);
+}
+
+// ---------------------------------------------------------------- photos
+const RANGES = [["all", "any"], ["0-25", "under 25 km"], ["25-250", "25 to 250 km"], ["250-750", "250 to 750 km"], ["750-2500", "750 to 2,500 km"], ["2500-99999", "over 2,500 km"]];
+const photoFilter = {group: "new", range: "all", country: "all", continent: "all", sort: "random"};
+function photoList() {
+  const f = photoFilter, [low, high] = f.range === "all" ? [0, Infinity] : f.range.split("-").map(Number);
+  const list = D.photos.map((_, i) => i).filter(i => { const p = D.photos[i]; return (f.group === "all" || p.new === (f.group === "new")) && p.km >= low && p.km < high && (f.country === "all" || p.country === f.country) && (f.continent === "all" || p.continent === f.continent); });
+  if (f.sort !== "random") list.sort((a, b) => (D.photos[a].km - D.photos[b].km) * (f.sort === "best" ? 1 : -1));
+  return list;
+}
+const optionsOf = key => [["all", "all"], ...[...new Set(D.photos.map(p => p[key]))].sort().map(x => [x, x])];
+function photosPage() {
+  const cards = h("div.grid"), found = h("span.muted.small");
+  const update = () => {
+    const list = photoList();
+    found.textContent = `${list.length} of ${D.photos.length} photos`;
+    cards.replaceChildren(...list.map(i => { const p = D.photos[i]; return h("a.card", {href: "#photo/" + i}, picture(p.jpg, {loading: "lazy"}), h("div.text", null, h("div", null, h("strong", null, km(p.km) + " off")), h("div.small.muted", null, p.where), person(p.new))); }));
+  };
+  const set = key => value => { photoFilter[key] = value; update(); };
+  const line = (name, label, which) => { const g = D.groups[name], s = g[which]; return h("tr", null, h("td", null, label), h("td", null, count(s.n)), h("td", null, count(s.GeoScore)), h("td", null, which === "full" ? "" : g.range.map(count).join(" to ")), h("td", null, km(s.median)), h("td", null, percent(s.within250)), h("td", null, percent(s.country))); };
+  show(h("h1", null, "Where did the model put these photos?"),
+    h("p", null, `A random sample of held-out photos: ${D.groups.new.sample.n} by people the model never saw in training (“new”) and ${D.groups.familiar.sample.n} by people it did see (“familiar”). Nothing was picked for being good, bad or pretty. New people are the honest test, because the model can't recognize their camera or car. Click a photo to see why it was placed there.`),
+    h("div.scroll", null, h("table", null, h("tr", null, ["", "photos", "GeoScore", "95% of fair samples", "median error", "within 250 km", "right country"].map(t => h("th", null, t))),
+      line("new", "New people, this sample", "sample"), line("new", "New people, full test set", "full"), line("familiar", "Familiar people, this sample", "sample"), line("familiar", "Familiar people, full test set", "full"))),
+    h("p.small.muted", null, "GeoScore runs from 0 to 5,000 (exactly right). “95% of fair samples”: the range of GeoScores that random samples of this size give."),
+    h("div.filters", null, picker("People", [["new", "new"], ["familiar", "familiar"], ["all", "both"]], photoFilter.group, set("group")), picker("Error", RANGES, photoFilter.range, set("range")), picker("Country", optionsOf("country"), photoFilter.country, set("country")),
+      picker("Continent", optionsOf("continent"), photoFilter.continent, set("continent")), picker("Order", [["random", "random"], ["best", "smallest error first"], ["worst", "largest error first"]], photoFilter.sort, set("sort")), found), cards);
+  update();
+}
+
+function evidenceCard(photo, [id, gate, atGuess, atTrue], target) {
+  const m = D.maps[id], value = target === "true" ? atTrue : atGuess, above = gate > m.usual, same = photo.guess === photo.true;
+  const inside = above === (value > 0), why = m.broad ? (inside ? "where the map is strong" : "where the map is weak") : inside ? "inside the map" : "outside the map";
+  return h("a.card", {href: "#map/" + id}, stillMap({...mapOptions(id), guess: placeAt(photo.guess), truth: photo.at}),
+    h("div.text", null, h("h3", null, mapName(id)),
+      h("div", null, h("span.mark" + (value < 0 ? ".minus" : "")), h("span.nats", null, signed(value) + " nats"), target === "true" ? " for the true place" : " for the guess"),
+      same ? null : h("div.small.muted", null, target === "true" ? `at the guess: ${signed(atGuess)}` : `at the true place: ${signed(atTrue)}`),
+      h("div.small", null, `Gate ${percent(gate)}, usually ${percent(m.usual)}. Trust ${trustText(m)}.`),
+      h("div.small.muted", null, `The gate is ${above ? "above" : "below"} usual, and the ${target === "true" ? "true place" : "guess"} is ${why}.`)));
+}
+function photoPage(index) {
+  const p = D.photos[index], same = p.guess === p.true, current = photoList(), list = current.includes(index) ? current : D.photos.map((_, i) => i), at = list.indexOf(index);
+  const go = step => { location.hash = "#photo/" + list[(at + step + list.length) % list.length]; };
+  keys = {ArrowLeft: () => go(-1), ArrowRight: () => go(1), Escape: () => { location.hash = "#photos"; }};
+  const guess = placeAt(p.guess), byId = Object.fromEntries(p.features.map(f => [f[0], f]));
+  const dots = p.posterior.map(([i, prob]) => [...placeAt(i), prob, `${D.places[i][2]}: ${percent(prob)}`]);
+  // How common photos are in a place, compared with an equal share for every place.
+  const prior = i => D.places[i][3] + Math.log(D.places.length), sum = (i, parts) => prior(i) + parts[0] + parts[1];
+  const totals = [["Photos there in training (prior)", prior(p.guess), prior(p.true)], ["All " + D.broad + " broad maps", p.sumGuess[0], p.sumTrue[0]], ["All " + count(D.features - D.broad) + " small maps", p.sumGuess[1], p.sumTrue[1]], ["Total", sum(p.guess, p.sumGuess), sum(p.true, p.sumTrue)]];
+  const difference = totals[3][1] - totals[3][2], longest = Math.max(...p.sumGuess.map(Math.abs));
+  const cards = (ids, kind) => h("div.grid", null, ids.map(id => evidenceCard(p, byId[id], kind)));
+  show(
+    h("div.row", null, h("a", {href: "#photos"}, "← All photos"), h("button", {type: "button", onclick: () => go(-1)}, "← Previous"), h("button", {type: "button", onclick: () => go(1)}, "Next →"), h("span.small.muted", null, `${at + 1} of ${list.length} in the current filter. Keys: ← → and Esc.`)),
+    h("h1", {style: "margin-top:14px"}, `${p.where}: ${km(p.km)} off`),
+    h("div.two", null,
+      h("div", null, p.jpg ? h("img.photo", {src: "data:image/jpeg;base64," + p.jpg, alt: "street photo taken in " + p.where}) : picture(null),
+        h("p", null, person(p.new), " ", p.new ? "None of this person's photos were used in training." : "Other photos by this person were used in training."),
+        h("p.small.muted", null, `Taken in ${p.where}. The model guessed ${D.places[p.guess][2]}. The nearest training photo by anyone is ${km(p.nearestKm)} away. Mapillary photo ${p.id}.`)),
+      h("div", null, zoomMap({dots, guess, truth: p.at}, [["Guess", m => m.around(guess, 12)], ["True", m => m.around(p.at, 12)]]),
+        h("div.legend", null, h("span", null, symbol("dot"), "possible place, bigger is more likely (above 0.05%)"), h("span", null, symbol("guess"), "guess"), h("span", null, symbol("true"), "true location")),
+        h("p.small.muted", null, "Drag to move. Click the map, then scroll to zoom. Hover over a dot for its name."))),
+    h("div.two", null,
+      h("div", null, h("h2", null, "The most likely places"),
+        h("p.small", null, `The model gives the guess ${percent(p.pGuess)}, everything within 250 km of it ${percent(p.pNear)}, and the true place ${percent(p.pTrue)}.`),
+        h("div.scroll", null, h("table", null, h("tr", null, h("th", null, "Place (160 km cell)"), h("th", null, "Chance"), h("th", null, "From truth")),
+          p.posterior.slice(0, 6).map(([i, prob]) => h("tr", null, h("td", null, D.places[i][2] + (i === p.guess ? " (guess)" : "") + (i === p.true ? " (true)" : "")), h("td", null, percent(prob)), h("td", null, km(distance(placeAt(i), p.at)))))))),
+      h("div", null, h("h2", null, "Where the evidence came from"),
+        h("div.bars", null, [["Broad maps", p.sumGuess[0]], ["Small maps", p.sumGuess[1]]].flatMap(([name, value]) => [h("span", null, name), h("div.bar" + (value < 0 ? ".minus" : ""), {style: `width:${100 * Math.abs(value) / longest}%`}), h("span.nats", null, signed(value) + " nats")])),
+        h("p.small", null, "Evidence for the guess, summed over all maps of each kind. ", h("strong", null, "Nats"), " measure evidence: +1 makes a place 2.7 times as likely compared with the average place, +2.3 makes it 10 times, +4.6 makes it 100 times. Minus signs make it less likely by the same factors."),
+        same ? h("p.small", null, "The guess is the right cell, so there is nothing to compare it with. The remaining error is the distance inside the cell.") :
+          h("div", null, h("div.scroll", null, h("table", null, h("tr", null, ["Nats for", "the guess", "the true place", "difference"].map(t => h("th", null, t))), totals.map(([name, a, b], i) => h("tr", null, h("td", null, i === 3 ? h("strong", null, name) : name), h("td", null, signed(a)), h("td", null, signed(b)), h("td", null, signed(a - b)))))),
+            h("p.small", null, `So the model finds its guess ${times(difference)} times as likely as the true place.`)))),
+    h("h2", null, "Strongest evidence for the guess"), h("p.small.muted", null, "Each map is one feature. Its gate says how sure the feature is that the photo was taken inside its map. Click for more."), cards(p.lists.for, "guess"),
+    h("h2", null, "Strongest evidence against the guess"), p.lists.against.length ? cards(p.lists.against, "guess") : h("p.muted", null, "Nothing spoke against it."),
+    same ? null : [h("h2", null, "What spoke for the true place instead"), h("p.small.muted", null, "The features that favored the true place over the guess the most. They lost."), cards(p.lists.truth, "true")]
+  );
+}
+
+// ---------------------------------------------------------------- maps
+const mapFilter = {kind: "all", set: "random", sort: "number"};
+function mapList() {
+  const f = mapFilter, m = D.maps, list = Object.keys(m).map(Number).filter(id => (f.kind === "all" || m[id].broad === (f.kind === "broad")) && (f.set === "all" || m[id].random));
+  if (f.sort !== "number") list.sort((a, b) => m[b][f.sort] - m[a][f.sort]);
+  return list;
+}
+function mapsPage() {
+  const cards = h("div.grid"), found = h("span.muted.small");
+  const update = () => {
+    const list = mapList();
+    found.textContent = `${list.length} maps`;
+    cards.replaceChildren(...list.map(id => { const m = D.maps[id]; return h("a.card", {href: "#map/" + id}, stillMap(mapOptions(id)), h("div.text", null, h("h3", null, mapName(id)), h("div.small.muted", null, `${areaText(m)}, trust ${trustText(m)}`), h("div.small", null, `Average gate ${percent(m.gateInside)} inside, ${percent(m.gateOutside)} outside`), m.random ? h("span.chip", null, "random set") : null)); }));
+  };
+  const set = key => value => { mapFilter[key] = value; update(); };
+  show(h("h1", null, "The maps"),
+    h("p", null, `The model has ${D.broad} broad maps, which it learned, and ${count(D.features - D.broad)} small ones, which are fixed cells around clusters of training photos. The random set (${D.randomMaps} of each kind) shows what maps are typically like. “All on this page” adds every map that was top evidence for a sampled photo, so it leans towards influential maps.`),
+    h("div.legend", null, h("span", null, "Broad maps: 0", h("span.ramp"), "1. Small maps: a place is in or out, and the view is zoomed in.")),
+    h("div.filters", null, picker("Kind", [["all", "both"], ["broad", "broad"], ["small", "small"]], mapFilter.kind, set("kind")), picker("Set", [["random", "random set"], ["all", "all on this page"]], mapFilter.set, set("set")), picker("Order", [["number", "map number"], ["trust", "highest trust"], ["km2", "largest"], ["gateInside", "highest gate inside"]], mapFilter.sort, set("sort")), found), cards);
+  update();
+}
+const areaText = m => m.km2 >= 1e6 ? (m.km2 / 1e6).toFixed(1) + " million km²" : m.km2 < 1000 ? "under 1,000 km²" : count(Number(m.km2.toPrecision(2))) + " km²";
+function mapPage(id) {
+  const m = D.maps[id], current = mapList(), list = current.includes(id) ? current : Object.keys(D.maps).map(Number), at = list.indexOf(id);
+  const go = step => { location.hash = "#map/" + list[(at + step + list.length) % list.length]; };
+  keys = {ArrowLeft: () => go(-1), ArrowRight: () => go(1), Escape: () => { location.hash = "#maps"; }};
+  const users = D.photos.map((p, i) => [i, p.features.find(f => f[0] === id)]).filter(([, f]) => f).sort((a, b) => Math.abs(b[1][2]) - Math.abs(a[1][2]));
+  const fact = (name, ...value) => h("tr", null, h("td", null, name), h("td", null, ...value));
+  show(
+    h("div.row", null, h("a", {href: "#maps"}, "← All maps"), h("button", {type: "button", onclick: () => go(-1)}, "← Previous"), h("button", {type: "button", onclick: () => go(1)}, "Next →"), h("span.small.muted", null, `${at + 1} of ${list.length}. Keys: ← → and Esc.`)),
+    h("h1", {style: "margin-top:14px"}, mapName(id)), h("p", null, m.random ? h("span.chip", null, "random set") : null, m.random ? " " : null, m.used ? "Top evidence for at least one sampled photo." : "Not top evidence for any sampled photo.", m.broad ? " Learned during training, from up to 15 blurry polygons." : ` Fixed: one of ${count(D.levels[m.level === D.levels[0] ? 0 : 1])} cells around clusters of training photos. The model learned to recognize it but did not draw it.`),
+    h("div.two", null,
+      h("div", null, h("table", null, fact("Size", areaText(m)), fact("Trust", trustText(m)), fact("Usual rate (training photos inside)", percent(m.usual)), fact("Held-out photos inside", count(m.nInside)), fact("Average gate, photos inside", percent(m.gateInside)), fact("Average gate, photos outside", percent(m.gateOutside)),
+          fact("Gate above 50%, photos inside", percent(m.onInside)), fact("Gate above 50%, photos outside", percent(m.onOutside)), fact("Gate above 50%: really inside", m.nOn ? `${percent(m.homeWhenOn)} of ${count(m.nOn)}` : "never above 50%")),
+        h("p.small.muted", null, m.broad ? "“Inside” means above half of the map's highest value. " : "", "Measured on all " + count(D.held) + " held-out photos, most of them by familiar people."),
+        h("p.small", null, m.broad ? "Countries with the most training photos in it: " : "Training photos in it: ", m.label.length ? m.label.map(([name, share]) => `${name} ${percent(share)}`).join(", ") : "none", ".")),
+      h("div", null, zoomMap(mapOptions(id), m.broad ? [] : [["Cell", map => map.fit(cellBox(id))]]), m.broad ? h("div.legend", null, h("span", null, "Map value: 0", h("span.ramp"), "1")) : null)),
+    h("h2", null, "Which photos turn it on?"),
+    h("p.small", null, m.rule === "on" ? m.nOn === m.photos.length ? `All ${m.nOn} held-out photos where the gate is above 50%.` : `${m.photos.length} random photos out of the ${count(m.nOn)} held-out ones where the gate is above 50%.` : `The gate is above 50% on only ${m.nOn} held-out photos. So these are ${m.photos.length} random photos from the 1% with the highest gate.`, " Click the ones that are in the sample."),
+    h("div.grid", null, m.photos.map(([row, gate, inside]) => { const x = D.extras[row], link = x.sample !== null; return h(link ? "a.card" : "div.card", link ? {href: "#photo/" + x.sample} : null, picture(x.jpg), h("div.text", null, h("div", null, "Gate " + percent(gate) + ", ", h("strong", null, inside ? "inside the map" : "outside the map")), h("div.small.muted", null, x.where), person(x.new), link ? " in the sample" : null)); })),
+    h("h2", null, "Sampled photos that list this map"),
+    users.length ? h("div.grid", null, users.map(([i, f]) => { const p = D.photos[i], forTruth = p.lists.truth.includes(id) && !p.lists.for.includes(id), value = forTruth ? f[3] : f[2]; return h("a.card", {href: "#photo/" + i}, picture(p.jpg, {loading: "lazy"}), h("div.text", null, h("div", null, h("span.mark" + (value < 0 ? ".minus" : "")), h("span.nats", null, signed(value) + " nats"), forTruth ? " for the true place" : " for the guess"), h("div.small.muted", null, `${p.where}, ${km(p.km)} off`))); })) : h("p.muted", null, "None."));
+}
+
+// ---------------------------------------------------------------- how to read
+function readPage() {
+  const paragraph = (title, ...texts) => [h("h2", null, title), ...texts.map(t => h("p", null, t))];
+  show(h("h1", null, "How to read this"),
+    ...paragraph("The idea", `The model turns a photo into ${count(D.features)} yes/no questions of the form “was this taken inside map X?”. The answer to each is its gate, from 0% to 100%. Bayes' rule then combines the answers with the maps, and with how many training photos each place has, into a probability for each of ${count(D.places.length)} places. The guess is the most likely place.`),
+    ...paragraph("Evidence", "A map counts as evidence when its gate differs from its usual rate, which is the share of training photos inside the map. A gate above usual speaks for places inside the map. A gate below usual speaks for places outside it. Trust is a learned number that scales each map's voice, because overlapping maps repeat each other.",
+      "Evidence for a place = trust × (log-odds of the gate − log-odds of the usual rate) × (map value there − average map value). The average is over all places, weighted by their training photos.",
+      "The unit is the nat. +1 nat makes a place 2.7 times as likely compared with the average place, +2.3 nats makes it 10 times as likely, and +4.6 nats 100 times. Nats add up across maps."),
+    ...paragraph("Broad and small maps", `The ${D.broad} broad maps are learned: training drew them to match what the features react to.`, `The ${count(D.features - D.broad)} small maps are not learned. They are k-means cells (${D.levels.map(count).join(" medium ones and ")} finer ones) computed from where the training photos are, then frozen. A small map that looks sensible is therefore no discovery. What is learned is how to recognize it from a photo. Cells reach over the sea and into empty land, because every point belongs to its nearest cell center.`,
+      "Small gates rarely go above 50%, even for photos taken inside the map. A 10% gate can still be strong evidence if the usual rate is 0.1%."),
+    ...paragraph("New and familiar people", "One in five contributors was left out of training. “New people” are these, plus a few who never had a training photo. Their photos test whether the model knows geography, though most are still near someone else's training photo. For familiar people it may also recognize a camera, a car or a road it has seen."),
+    ...paragraph("Caveats", `This is one model from one training run (${D.run}), fixed before this page was built.`, "The photo sample is random, but 150 photos per group is still a small sample: see the range in the table on the first page. The random maps are 60 of each kind.",
+      "The guess can only be one of the 160 km cells, so even a correct cell can be off by tens of kilometers. Place names come from the training photos in the cell. Country outlines are coarse and miss small islands. Broad maps are drawn at about 80 km per pixel (at the equator).",
+      "A list of the strongest maps is not a full explanation: hundreds of weak ones add up too. The broad and small totals count all of them.",
+      "Photos: Mapillary contributors, CC BY-SA, through the OpenStreetView-5M training set. Keep this file private."));
+}
+
+// ---------------------------------------------------------------- navigation
+let keys = {};
+const scrolls = {};
+let shownHash = null;
+function route() {
+  if (shownHash !== null) scrolls[shownHash] = window.scrollY;
+  const hash = location.hash || "#photos", [page, id] = hash.slice(1).split("/");
+  shownHash = hash; keys = {}; live = []; drawWhenSeen.disconnect();
+  if (page === "photo" && D.photos[id]) photoPage(Number(id)); else if (page === "map" && D.maps[id]) mapPage(Number(id)); else if (page === "maps") mapsPage(); else if (page === "read") readPage(); else photosPage();
+  document.querySelectorAll("header a").forEach(a => a.classList.toggle("here", a.hash.slice(1, 5) === page.slice(0, 4) || (page === "map" && a.hash === "#maps")));
+  window.scrollTo(0, page === "photos" || page === "maps" ? scrolls[hash] || 0 : 0);
+}
+const redraw = () => live.forEach(map => map.draw());
+addEventListener("hashchange", route);
+addEventListener("resize", redraw);
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", redraw);
+addEventListener("keydown", e => { if (e.target.tagName !== "SELECT" && !e.ctrlKey && !e.metaKey && !e.altKey && keys[e.key]) { e.preventDefault(); keys[e.key](); } });
+document.getElementById("theme").addEventListener("click", () => {
+  const dark = document.documentElement.dataset.theme ? document.documentElement.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  document.documentElement.dataset.theme = dark ? "light" : "dark"; redraw();
+});
+route();
+</script>
+</body>
+</html>

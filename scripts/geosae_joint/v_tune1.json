@@ -1,0 +1,12 @@
+{"softmax": {"head": "softmax", "epochs": 12, "head_decay": 0.3},
+ "loc 0": {"location_weight": 0.0},
+ "loc 0.1": {},
+ "loc 0.3": {"location_weight": 0.3},
+ "loc 0.1 no map loss": {"map_weight": 0.0},
+ "loc 0.1 random broad maps": {"learn_maps": false},
+ "loc 0.1 shielded": {"location_shapes_maps": false},
+ "loc 0.1 learn base": {"learn_base": true},
+ "cells 1536": {"disks": [], "cells": [1536]},
+ "cells 1536 loc 0.3": {"disks": [], "cells": [1536], "location_weight": 0.3},
+ "cells 3072": {"disks": [], "cells": [3072]},
+ "cells 384+1536": {"disks": [], "cells": [384, 1536]}}

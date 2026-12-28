@@ -1,0 +1,2 @@
+{"joint smoke": {"start": "tune1/loc_0.1_seed{seed}", "warm": true, "train_blocks": 1, "epochs": 0.5, "batch_size": 2048, "learning_rate": 3e-4, "drift_weight": 0.1, "location_weight": 0.1},
+ "softmax smoke": {"head": "softmax", "train_blocks": 1, "epochs": 0.5, "batch_size": 2048}}

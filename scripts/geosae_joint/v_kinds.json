@@ -1,0 +1,3 @@
+{"broad maps only": {"disks": [], "cells": [2], "num_broad": 2432, "people_power": 0.5},
+ "small cells only": {"disks": [], "cells": [384, 1536], "num_broad": 2, "people_power": 0.5},
+ "medium cells + broad": {"disks": [], "cells": [384], "people_power": 0.5}}

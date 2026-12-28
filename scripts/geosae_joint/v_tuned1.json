@@ -1,0 +1,8 @@
+{"joint": {"start": "tune1/cells_384+1536_seed{seed}", "warm": true, "disks": [], "cells": [384, 1536], "epochs": 4, "batch_size": 2048, "learning_rate": 3e-4, "train_blocks": 1},
+ "softmax tuned": {"head": "softmax", "start": "tune1/softmax_seed{seed}", "epochs": 4, "batch_size": 2048, "learning_rate": 3e-4, "head_decay": 0.3, "train_blocks": 1},
+ "joint lr 1e-4": {"start": "tune1/cells_384+1536_seed{seed}", "warm": true, "disks": [], "cells": [384, 1536], "epochs": 4, "batch_size": 2048, "learning_rate": 3e-4, "train_blocks": 1, "encoder_lr": 1e-4},
+ "joint 2 blocks": {"start": "tune1/cells_384+1536_seed{seed}", "warm": true, "disks": [], "cells": [384, 1536], "epochs": 4, "batch_size": 2048, "learning_rate": 3e-4, "train_blocks": 2},
+ "joint drift 0.3": {"start": "tune1/cells_384+1536_seed{seed}", "warm": true, "disks": [], "cells": [384, 1536], "epochs": 4, "batch_size": 2048, "learning_rate": 3e-4, "train_blocks": 1, "drift_weight": 0.3},
+ "softmax tuned lr 1e-4": {"head": "softmax", "start": "tune1/softmax_seed{seed}", "epochs": 4, "batch_size": 2048, "learning_rate": 3e-4, "head_decay": 0.3, "train_blocks": 1, "encoder_lr": 1e-4},
+ "joint frozen encoder": {"start": "tune1/cells_384+1536_seed{seed}", "warm": true, "disks": [], "cells": [384, 1536], "epochs": 4, "batch_size": 2048, "learning_rate": 3e-4},
+ "softmax tuned 2 blocks": {"head": "softmax", "start": "tune1/softmax_seed{seed}", "epochs": 4, "batch_size": 2048, "learning_rate": 3e-4, "head_decay": 0.3, "train_blocks": 2}}

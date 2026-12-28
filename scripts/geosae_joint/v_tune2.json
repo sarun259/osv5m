@@ -1,0 +1,6 @@
+{"loc 0.1 maps shielded": {"location_weight": 0.1, "location_shapes_maps": false},
+ "loc 0.3 maps shielded": {"location_weight": 0.3, "location_shapes_maps": false},
+ "loc 0.1 disks x3072": {"location_weight": 0.1, "disks": [[250, 3072]]},
+ "loc 0.1 random broad maps": {"location_weight": 0.1, "learn_maps": false},
+ "loc 0.1 no map loss": {"location_weight": 0.1, "map_weight": 0.0},
+ "loc 0.1 smooth 30 km": {"location_weight": 0.1, "smooth_km": 30.0}}

@@ -1,0 +1,2 @@
+{"softmax people more": {"head": "softmax", "epochs": 12, "head_decay": 0.3, "people_power": 0.5, "extra": true},
+ "cells people more": {"disks": [], "cells": [384, 1536], "people_power": 0.5, "extra": true}}

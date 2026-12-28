@@ -1,0 +1,11 @@
+{"softmax frozen": {"head": "softmax", "epochs": 12, "head_decay": 0.3, "people_power": 0.5},
+ "maps frozen": {"disks": [], "cells": [384, 1536], "people_power": 0.5},
+ "maps frozen, no Bayes loss": {"disks": [], "cells": [384, 1536], "people_power": 0.5, "location_weight": 0.0},
+ "softmax tuned": {"head": "softmax", "batch_size": 2048, "learning_rate": 3e-4, "head_decay": 0.3, "train_blocks": 1, "people_power": 0.5, "epochs": 4, "encoder_lr": 1e-4, "drift_weight": 0.3, "start": "final_s{seed}f/softmax_frozen_seed{seed}"},
+ "maps joint": {"warm": true, "disks": [], "cells": [384, 1536], "batch_size": 2048, "learning_rate": 3e-4, "train_blocks": 1, "people_power": 0.5, "epochs": 4, "encoder_lr": 1e-4, "drift_weight": 0.3, "start": "final_s{seed}f/maps_frozen_seed{seed}"},
+ "maps joint, no Bayes loss": {"warm": true, "disks": [], "cells": [384, 1536], "batch_size": 2048, "learning_rate": 3e-4, "train_blocks": 1, "people_power": 0.5, "epochs": 4, "encoder_lr": 1e-4, "drift_weight": 0.3, "start": "final_s{seed}f/maps_frozen_no_Bayes_loss_seed{seed}", "location_weight": 0.0},
+ "maps after softmax tuning": {"disks": [], "cells": [384, 1536], "people_power": 0.5, "encodings": "final_s{seed}t/softmax_tuned_seed{seed}"},
+ "softmax frozen, more": {"head": "softmax", "epochs": 12, "head_decay": 0.3, "people_power": 0.5, "extra": true},
+ "maps frozen, more": {"disks": [], "cells": [384, 1536], "people_power": 0.5, "extra": true},
+ "softmax tuned, more": {"head": "softmax", "batch_size": 2048, "learning_rate": 3e-4, "head_decay": 0.3, "train_blocks": 1, "people_power": 0.5, "epochs": 4, "encoder_lr": 1e-4, "drift_weight": 0.3, "start": "final_s{seed}m/softmax_frozen_more_seed{seed}", "extra": true},
+ "maps joint, more": {"warm": true, "disks": [], "cells": [384, 1536], "batch_size": 2048, "learning_rate": 3e-4, "train_blocks": 1, "people_power": 0.5, "epochs": 4, "encoder_lr": 1e-4, "drift_weight": 0.3, "start": "final_s{seed}m/maps_frozen_more_seed{seed}", "extra": true}}
