@@ -125,9 +125,10 @@ GeoScore, split by whether the photographer is in our training data:
   `osv5m/osv5m`, which match `test.csv`. We found this by comparing ids, before opening a photo.
 - **The usual held-out set was contaminated** by familiar people, as described above. Earlier GeoSAE and SAE scores have not been rechecked for this.
 
-## Code this needs that is not in the repo
+## Older code this needs
 
-**A fresh clone will not run.** `common.py` imports older code by absolute path from `/home/sarun/osv5m/scripts`, and 18 of those files are not committed:
+`common.py` imports older code by absolute path from `/home/sarun/osv5m/scripts`. These 18 files are now in the repo too, but **a fresh clone still needs its own paths**:
+change `MAIN_SCRIPTS`, `GEOSAE` and the other absolute paths, and make the data first. The files it uses:
 
 - `scripts/geosae/`: `concepts.py`, `continents.py`, `geo_sae.py`, `grow_maps.py`, `local_scores.py`, `many_small.py`, `map_report.py`, `plot_maps.py`,
   `polygon_regions.py`, `real.py`, `run_many.py`, `scoring.py`, `synthetic.py`
