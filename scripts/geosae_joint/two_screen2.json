@@ -1,0 +1,7 @@
+{"r5_cap1": {"regions": 5, "cap": 1.0},
+ "r5_cap2": {"regions": 5, "cap": 2.0},
+ "r3_cap1": {"regions": 3, "cap": 1.0},
+ "r15_cap2": {"regions": 15, "cap": 2.0},
+ "r15_cap0.5": {"regions": 15, "cap": 0.5},
+ "r1_cap1": {"regions": 1, "cap": 1.0},
+ "r5_cap1_alone": {"regions": 5, "cap": 1.0, "cells": [2]}}
